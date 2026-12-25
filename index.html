@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#260004" />
+  <title>Maafkan Aku, Sayang...</title>
+
+  <!-- Google Fonts: Script / Calligraphy, Clean Serif, Soft Sans-Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       Palette & Design Tokens
+       ========================================================================== */
+    :root {
+      --bg-deep: #260004;
+      --bg-mid: #320006;
+      --bg-glow: #510811;
+      --surface-card: rgba(50, 0, 6, 0.58);
+      --surface-border: rgba(243, 183, 190, 0.22);
+
+      --text-primary: #fff7f7;
+      --text-secondary: rgba(255, 247, 247, 0.78);
+      --text-muted: rgba(255, 247, 247, 0.52);
+
+      --btn-bg: #f3b7be;
+      --btn-bg-hover: #f9cbd0;
+      --btn-bg-active: #e8a4ad;
+      --btn-text: #2b070c;
+      --btn-shadow: rgba(243, 183, 190, 0.22);
+
+      --accent-blush: #f3b7be;
+      --accent-rose: #d97c88;
+      --accent-cream: #fff7f7;
+
+      --font-script: "Great Vibes", "Brush Script MT", cursive;
+      --font-serif: "Lora", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-speed: 0.48s;
+    }
+
+    /* ==========================================================================
+       Reset & Base Layout
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 25%, rgba(96, 10, 22, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 55% at 50% 95%, rgba(80, 5, 16, 0.48) 0%, transparent 72%),
+        linear-gradient(165deg, var(--bg-mid) 0%, var(--bg-deep) 52%, #1d0003 100%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+    }
+
+    /* Subtle velvet vignette & soft texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 247, 247, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(12, 0, 2, 0.58) 100%);
+      z-index: 0;
+    }
+
+    /* Ambient floating hearts / sparkles background */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ambient-particle {
+      position: absolute;
+      bottom: -36px;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--p-opacity, 0.22);
+      }
+      85% {
+        opacity: var(--p-opacity, 0.22);
+      }
+      100% {
+        transform: translateY(-112vh) translateX(var(--p-drift, 18px)) rotate(var(--p-rot, 18deg)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Celebration burst particles (View 5) */
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .burst-item {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: burstOut var(--b-dur, 1.8s) var(--ease-out-expo) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+        opacity: 0;
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -120px)))
+          scale(var(--b-scale, 1)) rotate(var(--b-rot, 40deg));
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       Main Stage & View Transitions
+       ========================================================================== */
+    .app-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      min-height: 100svh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(28px, 5vw, 56px) clamp(18px, 4vw, 32px) clamp(44px, 6vw, 64px);
+    }
+
+    .view {
+      width: 100%;
+      max-width: 720px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition:
+        opacity var(--transition-speed) var(--ease-out-expo),
+        transform var(--transition-speed) var(--ease-out-expo);
+    }
+
+    .view.is-visible {
+      display: flex;
+    }
+
+    .view.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .view.is-leaving {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.99);
+    }
+
+    /* Stagger inner elements gently on enter */
+    .view .anim-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition:
+        opacity 0.55s var(--ease-out-expo),
+        transform 0.55s var(--ease-out-expo);
+    }
+
+    .view.is-active .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .view.is-active .anim-delay-1 { transition-delay: 0.08s; }
+    .view.is-active .anim-delay-2 { transition-delay: 0.16s; }
+    .view.is-active .anim-delay-3 { transition-delay: 0.24s; }
+    .view.is-active .anim-delay-4 { transition-delay: 0.32s; }
+
+    /* ==========================================================================
+       Typography
+       ========================================================================== */
+    .display-title {
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(3.1rem, 9.2vw, 5.4rem);
+      line-height: 1.12;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.42), 0 0 42px rgba(243, 183, 190, 0.14);
+      margin-bottom: 0.32em;
+      padding-inline: 8px;
+    }
+
+    .display-title--compact {
+      font-size: clamp(2.6rem, 7.6vw, 4.4rem);
+    }
+
+    .display-title--celebrate {
+      font-size: clamp(3.6rem, 11vw, 6.1rem);
+      margin-bottom: 0.15em;
+    }
+
+    .display-title--prompt {
+      font-size: clamp(2.5rem, 6.8vw, 4.1rem);
+      line-height: 1.18;
+      margin-bottom: 0.25em;
+      max-width: 620px;
+    }
+
+    .subtitle {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(1rem, 2.3vw, 1.24rem);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin-inline: auto;
+      margin-bottom: clamp(28px, 5vw, 42px);
+    }
+
+    .love-line {
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(2.15rem, 5.5vw, 3.1rem);
+      color: var(--accent-blush);
+      line-height: 1.2;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      text-shadow: 0 4px 20px rgba(243, 183, 190, 0.18);
+    }
+
+    .message-heading {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(1.32rem, 3.2vw, 1.82rem);
+      line-height: 1.42;
+      color: var(--text-primary);
+      max-width: 540px;
+      margin-inline: auto;
+      margin-bottom: 10px;
+    }
+
+    .ornament-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: min(220px, 60%);
+      margin: 0 auto 24px;
+      opacity: 0.65;
+    }
+
+    .ornament-line::before,
+    .ornament-line::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-blush), transparent);
+    }
+
+    /* ==========================================================================
+       Buttons (Blush Pink Pills)
+       ========================================================================== */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .btn-pill {
+      appearance: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 148px;
+      padding: 13px 32px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.96rem;
+      letter-spacing: 0.02em;
+      box-shadow:
+        0 8px 24px -6px rgba(0, 0, 0, 0.45),
+        0 4px 18px -2px var(--btn-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition:
+        transform 0.28s var(--ease-out-expo),
+        background-color 0.25s ease,
+        box-shadow 0.28s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-pill:hover {
+      background: var(--btn-bg-hover);
+      transform: translateY(-2.5px) scale(1.02);
+      box-shadow:
+        0 12px 28px -6px rgba(0, 0, 0, 0.5),
+        0 8px 24px -2px rgba(243, 183, 190, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .btn-pill:active {
+      background: var(--btn-bg-active);
+      transform: translateY(0) scale(0.985);
+      box-shadow:
+        0 4px 14px -4px rgba(0, 0, 0, 0.45),
+        inset 0 1px 2px rgba(43, 7, 12, 0.12);
+    }
+
+    .btn-pill:focus-visible {
+      box-shadow:
+        0 0 0 3px var(--bg-deep),
+        0 0 0 5px var(--accent-cream),
+        0 10px 24px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-pill--wide {
+      min-width: 176px;
+    }
+
+    .btn-pill--secondary {
+      background: rgba(243, 183, 190, 0.14);
+      color: var(--text-primary);
+      border: 1px solid rgba(243, 183, 190, 0.55);
+      box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-pill--secondary:hover {
+      background: rgba(243, 183, 190, 0.24);
+      border-color: var(--btn-bg);
+      box-shadow:
+        0 12px 26px -8px rgba(0, 0, 0, 0.5),
+        0 4px 18px -4px rgba(243, 183, 190, 0.22);
+    }
+
+    /* ==========================================================================
+       View 2: Minimal Dark Envelope
+       ========================================================================== */
+    .envelope-wrap {
+      position: relative;
+      width: min(360px, 86vw);
+      margin: 12px auto 34px;
+      cursor: pointer;
+      perspective: 1000px;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 16px;
+      outline: none;
+    }
+
+    .envelope-wrap:focus-visible {
+      box-shadow: 0 0 0 3px var(--bg-deep), 0 0 0 5px var(--accent-blush);
+    }
+
+    .envelope-glow {
+      position: absolute;
+      inset: 14% 6% -6%;
+      background: radial-gradient(ellipse at center, rgba(243, 183, 190, 0.22) 0%, transparent 72%);
+      filter: blur(22px);
+      z-index: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope-wrap:hover .envelope-glow {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .envelope-svg-box {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      aspect-ratio: 360 / 240;
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.52));
+      transition: transform 0.42s var(--ease-out-expo);
+      animation: gentleFloat 4.8s ease-in-out infinite;
+    }
+
+    .envelope-wrap:hover .envelope-svg-box {
+      transform: translateY(-6px) scale(1.015);
+    }
+
+    .envelope-wrap.is-opening .envelope-svg-box {
+      animation: none;
+      transform: translateY(4px) scale(1.02);
+    }
+
+    .envelope-flap-group {
+      transform-origin: 180px 34px;
+      transition: transform 0.65s var(--ease-out-expo);
+    }
+
+    .envelope-wrap.is-opening .envelope-flap-group {
+      transform: rotateX(165deg);
+    }
+
+    .envelope-letter-peek {
+      transform: translateY(0);
+      transition: transform 0.65s 0.16s var(--ease-out-expo);
+    }
+
+    .envelope-wrap.is-opening .envelope-letter-peek {
+      transform: translateY(-56px);
+    }
+
+    .envelope-seal {
+      transition: opacity 0.3s ease, transform 0.35s var(--ease-out-expo);
+      transform-origin: 180px 132px;
+    }
+
+    .envelope-wrap:hover .envelope-seal {
+      transform: scale(1.07);
+    }
+
+    .envelope-wrap.is-opening .envelope-seal {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+
+    .envelope-hint {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      letter-spacing: 0.01em;
+    }
+
+    .custom-image-frame {
+      width: 100%;
+      max-width: 320px;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 18px;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+      display: block;
+      margin: 0 auto;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* ==========================================================================
+       Floating Global Music Toggle (muncul setelah tombol "Mulai" diklik)
+       ========================================================================== */
+    .music-toggle {
+      position: fixed;
+      top: clamp(14px, 3vw, 22px);
+      right: clamp(14px, 3vw, 22px);
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(243, 183, 190, 0.4);
+      background: rgba(50, 0, 6, 0.72);
+      color: var(--accent-blush);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.9);
+      pointer-events: none;
+      transition:
+        opacity 0.35s var(--ease-out-expo),
+        transform 0.35s var(--ease-out-expo),
+        background-color 0.22s ease,
+        border-color 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .music-toggle.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .music-toggle:hover {
+      background: rgba(82, 10, 20, 0.85);
+      border-color: var(--accent-blush);
+      transform: scale(1.06);
+    }
+
+    .music-toggle:focus-visible {
+      outline: 2px solid var(--accent-cream);
+      outline-offset: 2px;
+    }
+
+    .music-toggle.is-playing {
+      box-shadow:
+        0 8px 20px -6px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(243, 183, 190, 0.28);
+    }
+
+    .music-toggle.is-missing {
+      opacity: 0.55;
+    }
+
+    .music-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2.5px;
+      height: 15px;
+    }
+
+    .music-bars span {
+      display: block;
+      width: 2.5px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+      transition: height 0.2s ease;
+    }
+
+    .music-toggle.is-playing .music-bars span {
+      animation: barDance 1.05s ease-in-out infinite;
+    }
+
+    .music-toggle.is-playing .music-bars span:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .music-toggle.is-playing .music-bars span:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    .music-toggle.is-playing .music-bars span:nth-child(4) {
+      animation-delay: 0.52s;
+    }
+
+    @keyframes barDance {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+
+    /* ==========================================================================
+       View 3: Letter Card & Photo Gallery Frames
+       ========================================================================== */
+    .letter-view {
+      max-width: 720px;
+      justify-content: flex-start;
+      padding-block: 6px 12px;
+    }
+
+    .photo-gallery {
+      width: 100%;
+      max-width: 660px;
+      margin: 8px auto 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: clamp(14px, 3vw, 22px);
+      align-items: stretch;
+      padding: 10px 6px 6px;
+    }
+
+    .photo-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff9f9 0%, #f4e6e8 100%);
+      border-radius: 6px;
+      padding: 10px 10px 16px;
+      box-shadow:
+        0 18px 34px -12px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(243, 183, 190, 0.3);
+      transform: rotate(var(--frame-rot, 0deg));
+      transition:
+        transform 0.38s var(--ease-out-expo),
+        box-shadow 0.38s var(--ease-out-expo);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .photo-frame:nth-child(3n + 1) { --frame-rot: -2.4deg; }
+    .photo-frame:nth-child(3n + 2) { --frame-rot: 1.2deg; }
+    .photo-frame:nth-child(3n + 3) { --frame-rot: 2.5deg; }
+
+    /* Decorative blush tape on top of each polaroid */
+    .photo-frame::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(var(--tape-rot, -2deg));
+      width: 56px;
+      height: 18px;
+      border-radius: 3px;
+      background: rgba(243, 183, 190, 0.45);
+      border: 1px solid rgba(255, 247, 247, 0.25);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .photo-frame:nth-child(2n)::before {
+      --tape-rot: 2.5deg;
+    }
+
+    .photo-frame:hover,
+    .photo-frame:focus-visible {
+      transform: translateY(-6px) rotate(0deg) scale(1.03);
+      z-index: 3;
+      box-shadow:
+        0 26px 46px -14px rgba(0, 0, 0, 0.72),
+        0 0 22px rgba(243, 183, 190, 0.24);
+    }
+
+    .photo-frame:focus-visible {
+      outline: 2px solid var(--accent-blush);
+      outline-offset: 4px;
+    }
+
+    .photo-frame.is-empty {
+      cursor: default;
+    }
+
+    .photo-window {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 3px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #430811 0%, #240004 100%);
+      display: grid;
+      place-items: center;
+    }
+
+    .photo-window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s var(--ease-out-expo);
+    }
+
+    .photo-frame:not(.is-empty):hover .photo-window img {
+      transform: scale(1.04);
+    }
+
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      text-align: center;
+      color: rgba(243, 183, 190, 0.85);
+    }
+
+    .photo-placeholder svg {
+      opacity: 0.85;
+    }
+
+    .photo-placeholder-title {
+      font-family: var(--font-serif);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .photo-placeholder-hint {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.66rem;
+      color: rgba(243, 183, 190, 0.78);
+      word-break: break-all;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .photo-caption {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.82rem;
+      line-height: 1.38;
+      color: #4b1820;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 1.38em;
+    }
+
+    /* Lightbox overlay saat foto diklik */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(18, 0, 3, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-card {
+      position: relative;
+      max-width: min(520px, 92vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff9f9 0%, #f4e6e8 100%);
+      border-radius: 10px;
+      padding: 14px 14px 18px;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.78);
+    }
+
+    .lightbox-card img {
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 5px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: #4b1820;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 247, 247, 0.35);
+      background: #2b070c;
+      color: #fff7f7;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      background: #4b0d16;
+      transform: scale(1.08);
+    }
+
+    @media (max-width: 520px) {
+      .photo-gallery {
+        grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .photo-frame {
+        padding: 7px 7px 12px;
+      }
+
+      .photo-caption {
+        font-size: 0.76rem;
+      }
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(180deg, rgba(64, 7, 14, 0.62) 0%, rgba(38, 0, 4, 0.72) 100%);
+      border: 1px solid var(--surface-border);
+      border-radius: 24px;
+      padding: clamp(26px, 5vw, 44px) clamp(22px, 5vw, 46px);
+      box-shadow:
+        0 26px 56px -18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 247, 247, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: left;
+      margin-bottom: 28px;
+    }
+
+    /* Subtle corner accent inside letter card */
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(243, 183, 190, 0.08);
+      pointer-events: none;
+    }
+
+    .letter-scroll {
+      position: relative;
+      max-height: clamp(320px, 52vh, 520px);
+      overflow-y: auto;
+      padding-right: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(243, 183, 190, 0.42) transparent;
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(243, 183, 190, 0.38);
+      border-radius: 999px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(243, 183, 190, 0.62);
+    }
+
+    .letter-date {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(243, 183, 190, 0.75);
+      margin-bottom: 18px;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.4vw, 1.32rem);
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .letter-body p {
+      font-family: var(--font-serif);
+      font-size: clamp(0.98rem, 2vw, 1.09rem);
+      line-height: 1.88;
+      color: rgba(255, 247, 247, 0.9);
+      margin-bottom: 1.18em;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-signature {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(243, 183, 190, 0.16);
+    }
+
+    .letter-closing {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .letter-sender {
+      font-family: var(--font-script);
+      font-size: clamp(2.1rem, 5vw, 2.75rem);
+      color: var(--accent-blush);
+      line-height: 1.15;
+    }
+
+    /* ==========================================================================
+       Character Illustration Container (Views 4, 5, 6, 7)
+       ========================================================================== */
+    .illustration-stage {
+      position: relative;
+      width: min(290px, 76vw);
+      height: min(250px, 64vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto 26px;
+    }
+
+    .illustration-halo {
+      position: absolute;
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 183, 190, 0.2) 0%, rgba(243, 183, 190, 0.05) 48%, transparent 72%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .illustration-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.42));
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .illustration-svg--joy {
+      animation: joyBounce 1.9s ease-in-out infinite;
+    }
+
+    @keyframes joyBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.03); }
+      65% { transform: translateY(-4px) scale(1.01); }
+    }
+
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkleAnim 2.2s ease-in-out infinite;
+    }
+
+    .twinkle--delay {
+      animation-delay: 0.7s;
+    }
+
+    .twinkle--delay2 {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes twinkleAnim {
+      0%, 100% { transform: scale(0.82) rotate(0deg); opacity: 0.55; }
+      50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+    }
+
+    .heart-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: heartBeat 2.1s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.08); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.06); }
+      56% { transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       Subtle Progress Dots
+       ========================================================================== */
+    .progress-dots {
+      position: fixed;
+      bottom: clamp(14px, 3vh, 26px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .progress-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(243, 183, 190, 0.25);
+      transition: width 0.35s var(--ease-out-expo), background-color 0.35s ease;
+    }
+
+    .progress-dot.is-current {
+      width: 20px;
+      background: var(--accent-blush);
+      box-shadow: 0 0 10px rgba(243, 183, 190, 0.45);
+    }
+
+    /* ==========================================================================
+       Responsive Refinements
+       ========================================================================== */
+    @media (max-width: 520px) {
+      .app-stage {
+        padding: 24px 16px 52px;
+      }
+
+      .btn-group {
+        width: 100%;
+        gap: 12px;
+      }
+
+      .btn-pill {
+        min-width: 136px;
+        padding: 12px 24px;
+        font-size: 0.92rem;
+      }
+
+      .btn-group--stack-xs .btn-pill {
+        flex: 1 1 auto;
+      }
+
+      .letter-card {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+
+      .letter-scroll {
+        max-height: 48vh;
+        padding-right: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .ambient-layer,
+      .burst-layer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle floating ambient hearts & sparkles -->
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+  <!-- One-shot celebration burst on View 5 -->
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+  <!-- Background Audio & Floating Toggle (otomatis diputar saat "Mulai" diklik) -->
+  <audio id="bgAudio" preload="metadata"></audio>
+  <button
+    type="button"
+    class="music-toggle"
+    id="musicToggle"
+    aria-label="Putar atau jeda musik latar"
+    title="Musik latar"
+  >
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </span>
+  </button>
+
+  <!-- Lightbox untuk memperbesar foto di dalam surat -->
+  <div class="lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Tutup foto">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <main class="app-stage" id="appStage" aria-live="polite">
+    <!-- ==================== VIEW 1: LANDING ==================== -->
+    <section class="view" id="view-landing" data-view="landing" aria-label="Selamat datang">
+      <h1 class="display-title anim-item anim-delay-1" id="landingTitle"></h1>
+      <div class="ornament-line anim-item anim-delay-1" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#F3B7BE">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <p class="subtitle anim-item anim-delay-2" id="landingSubtitle"></p>
+      <div class="btn-group anim-item anim-delay-3">
+        <button type="button" class="btn-pill btn-pill--wide" id="btnStart"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ENVELOPE ==================== -->
+    <section class="view" id="view-envelope" data-view="envelope" aria-label="Amplop">
+      <div
+        class="envelope-wrap anim-item anim-delay-1"
+        id="envelopeTrigger"
+        role="button"
+        tabindex="0"
+        aria-label="Buka amplop untuk membaca surat"
+      >
+        <div class="envelope-glow" aria-hidden="true"></div>
+        <div id="envelopeVisual"></div>
+      </div>
+      <p class="envelope-hint anim-item anim-delay-2" id="envelopeHint"></p>
+      <div class="btn-group btn-group--stack-xs anim-item anim-delay-3">
+        <button type="button" class="btn-pill" id="btnRead"></button>
+        <button type="button" class="btn-pill btn-pill--secondary" id="btnEnvelopeNeedTime"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LETTER ==================== -->
+    <section class="view letter-view" id="view-letter" data-view="letter" aria-label="Surat cinta">
+      <h1 class="display-title display-title--compact anim-item anim-delay-1" id="letterTitle"></h1>
+
+      <div class="photo-gallery anim-item anim-delay-2" id="photoGallery" aria-label="Bingkai foto kenangan"></div>
+
+      <article class="letter-card anim-item anim-delay-3">
+        <div class="letter-scroll" id="letterScroll" tabindex="0" aria-label="Isi surat">
+          <div class="letter-date" id="letterDate"></div>
+          <p class="letter-salutation" id="letterSalutation"></p>
+          <div class="letter-body" id="letterBody"></div>
+          <div class="letter-signature">
+            <p class="letter-closing" id="letterClosing"></p>
+            <p class="letter-sender" id="letterSender"></p>
+          </div>
+        </div>
+      </article>
+
+      <div class="btn-group anim-item anim-delay-4">
+        <button type="button" class="btn-pill btn-pill--wide" id="btnLetterContinue"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FORGIVE PROMPT ==================== -->
+    <section class="view" id="view-forgive" data-view="forgive" aria-label="Permintaan maaf">
+      <h2 class="display-title display-title--prompt anim-item anim-delay-1" id="forgiveTitle"></h2>
+      <div class="illustration-stage anim-item anim-delay-2">
+        <div class="illustration-halo" aria-hidden="true"></div>
+        <div id="forgiveVisual"></div>
+      </div>
+      <div class="btn-group btn-group--stack-xs anim-item anim-delay-3">
+        <button type="button" class="btn-pill" id="btnForgiveYes"></button>
+        <button type="button" class="btn-pill btn-pill--secondary" id="btnForgiveNeedTime"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: YES CELEBRATION ==================== -->
+    <section class="view" id="view-celebration" data-view="celebration" aria-label="Perayaan">
+      <h2 class="display-title display-title--celebrate anim-item anim-delay-1" id="celebrationTitle"></h2>
+      <div class="illustration-stage anim-item anim-delay-2">
+        <div class="illustration-halo" aria-hidden="true"></div>
+        <div id="celebrationVisual"></div>
+      </div>
+      <div class="btn-group anim-item anim-delay-3">
+        <button type="button" class="btn-pill btn-pill--wide" id="btnCelebrationContinue"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: PROMISE ==================== -->
+    <section class="view" id="view-promise" data-view="promise" aria-label="Janji">
+      <h2 class="message-heading anim-item anim-delay-1" id="promiseTitle"></h2>
+      <p class="love-line anim-item anim-delay-1" id="promiseLove"></p>
+      <div class="illustration-stage anim-item anim-delay-2">
+        <div class="illustration-halo" aria-hidden="true"></div>
+        <div id="promiseVisual"></div>
+      </div>
+      <div class="btn-group anim-item anim-delay-3">
+        <button type="button" class="btn-pill btn-pill--wide" id="btnPromiseBack"></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: NEED MORE TIME ==================== -->
+    <section class="view" id="view-needTime" data-view="needTime" aria-label="Ambil waktumu">
+      <h2 class="message-heading anim-item anim-delay-1" id="needTimeTitle"></h2>
+      <p class="love-line anim-item anim-delay-1" id="needTimeLove"></p>
+      <div class="illustration-stage anim-item anim-delay-2">
+        <div class="illustration-halo" aria-hidden="true"></div>
+        <div id="needTimeVisual"></div>
+      </div>
+      <div class="btn-group anim-item anim-delay-3">
+        <button type="button" class="btn-pill btn-pill--wide" id="btnNeedTimeBack"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal step indicator dots -->
+  <div class="progress-dots" id="progressDots" aria-hidden="true">
+    <span class="progress-dot" data-dot="landing"></span>
+    <span class="progress-dot" data-dot="envelope"></span>
+    <span class="progress-dot" data-dot="letter"></span>
+    <span class="progress-dot" data-dot="forgive"></span>
+    <span class="progress-dot" data-dot="celebration"></span>
+    <span class="progress-dot" data-dot="promise"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONFIG — Ubah seluruh isi surat, judul, lagu pribadi, nama pengirim, dan URL
+     * gambar ilustrasi dengan mudah dari satu objek ini.
+     * =========================================================================
+     */
+    const CONFIG = {
+      // Judul tab browser
+      pageTitle: "Maafkan Aku, Sayang...",
+
+      /**
+       * === MUSIK LATAR OTOMATIS ===
+       * Lagu akan otomatis mulai diputar saat tombol "Mulai" diklik,
+       * dan tetap mengalun di seluruh halaman.
+       * 1. Taruh file lagumu (.mp3 / .m4a / .wav / .ogg) di folder "audio"
+       * 2. Ganti "src" sesuai nama file lagumu (contoh: "audio/sempurna.mp3")
+       */
+      audio: {
+        src: "audio/laguku.mp3",
+        loop: true,
+        volume: 0.85,
+      },
+
+      // View 1: Landing
+      landing: {
+        title: "For You Dijaa",
+        subtitle: "Sebuah ruang tenang untuk meluruskan hati, menyampaikan isi perasaanku, dan mendekatkan kita kembali",
+        startButton: "Mulai",
+      },
+
+      // View 2: Envelope
+      envelope: {
+        hint: "Sebuah surat tenang yang disegel dengan sepenuh kejujuranku",
+        readButton: "Baca",
+        needTimeButton: "Saya butuh waktu",
+      },
+
+      // View 3: Letter
+      letter: {
+        title: "Maafkan aku yaa, Sayang...",
+        dateLabel: "Ditulis tulus dari lubuk hati",
+        salutation: "Sayangku tersayang Siti Khadijah,",
+        paragraphs: [
+          "Aku sudah lama duduk dalam diam, memutar ulang semuanya di pikiranku, dan perasaan terberat yang aku bawa adalah tahu bahwa aku telah menyakitimu. Kamu tidak pernah pantas merasakan itu—tidak sedetik pun—dan aku benar-benar, sangat menyesal atas perbuatanku dan rasa sakit yang ditimbulkannya.",
+          "Aku tahu sebuah permintaan maaf sederhana tidak bisa langsung menghapus apa yang kamu rasakan. Aku tidak ingin mencari alasan atau menganggap remeh apa yang sudah terjadi. Aku bertanggung jawab penuh atas kesalahanku, atas saat-saat ketika aku kurang peka, dan karena belum memberimu perhatian, kesabaran, serta rasa tenang yang selalu pantas kamu dapatkan dariku.",
+          "Kamu jauh lebih berarti bagiku daripada kata-kata yang pernah bisa dirangkai di layar ini. Tawa yang kita bagi, kenyamanan tenang dari kehadiranmu, dan caramu melembutkan bahkan hari-hariku yang paling berat adalah hal-hal yang tidak akan pernah ingin aku anggap biasa.",
+          "Aku berkomitmen untuk belajar dari semua ini dan membuktikan kepadamu—lewat tindakan yang konsisten, bukan sekadar janji—bahwa hatimu aman bersamaku. Aku akan mendengarkan dengan lebih saksama, berbicara dengan lebih lembut, dan memilih kita dengan penuh kesungguhan setiap hari.",
+          "Tolong tahu bahwa tidak ada yang perlu diburu-buru. Entah kamu butuh waktu sejenak untuk tenang, obrolan yang jujur, atau sekadar ruang untuk bernapas, aku tetap di sini—mencintaimu, menghargai langkahmu, dan berharap bisa mengembalikan senyummu lagi.",
+        ],
+        closing: "Dengan seluruh cintaku,",
+        senderName: "[Payeee]",
+        continueButton: "Lanjut",
+
+        /**
+         * === BINGKAI FOTO DI DALAM SURAT (2–3 foto atau lebih) ===
+         * 1. Taruh file fotomu (.jpg / .jpeg / .png / .webp) di folder "images"
+         *    (letaknya sejajar dengan file index.html ini).
+         * 2. Ganti "src" dan "caption" sesuai foto & keterangan yang kamu mau.
+         */
+        photos: [
+          { src: "images/foto 1.jpeg", caption: "Momen manis kita" },
+          { src: "images/fotot 2.jpeg", caption: "Tawa yang selalu kurindukan" },
+          { src: "images/foto 3.jpeg", caption: "Selalu ingin bersamamu" },
+        ],
+      },
+
+      // View 4: Forgive Prompt
+      forgive: {
+        title: "balik lagi yaa, sayang?",
+        yesButton: "Iyaa",
+        needTimeButton: "Aku butuh waktu",
+      },
+
+      // View 5: Yes Celebration
+      celebration: {
+        title: "Yeaaay balikan!!!",
+        continueButton: "Lanjut",
+      },
+
+      // View 6: Promise
+      promise: {
+        title: "Saya janji tidak akan ulangi kesalahan yang sama lagi!",
+        loveText: "lopyuuu, Sayang!",
+        backButton: "Kembali",
+      },
+
+      // View 7: Need More Time
+      needTime: {
+        title: "Ambil semua waktu yang kau butuhkan, sayang",
+        loveText: "I LOVE YOUU!",
+        backButton: "Kembali",
+      },
+
+      /**
+       * Opsional: Isi dengan URL gambar beresolusi tinggi (HTTPS atau path lokal)
+       * untuk mengganti SVG kustom bawaan di halaman terkait.
+       * Biarkan kosong "" untuk memakai ilustrasi vektor SVG tajam bawaan.
+       */
+      images: {
+        envelope: "",
+        forgive: "",
+        celebration: "",
+        promise: "",
+        needTime: "",
+      },
+
+      // Pengaturan efek animasi ringan
+      effects: {
+        enableAmbientParticles: true,
+        enableCelebrationBurst: true,
+        envelopeOpenDelayMs: 680,
+      },
+    };
+
+    /* =========================================================================
+       Custom High-Resolution Vector Illustrations (SVG)
+       Didesain selaras dengan palet #260004 / #320006 / #FFF7F7 / #F3B7BE
+       ========================================================================= */
+    const ILLUSTRATIONS = {
+      envelope: `
+        <svg viewBox="0 0 360 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amplop surat cinta minimalis gelap">
+          <defs>
+            <linearGradient id="envBody" x1="180" y1="34" x2="180" y2="218" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4A0A14"/>
+              <stop offset="100%" stop-color="#280207"/>
+            </linearGradient>
+            <linearGradient id="envFlap" x1="180" y1="34" x2="180" y2="146" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5B0F1A"/>
+              <stop offset="100%" stop-color="#35040B"/>
+            </linearGradient>
+            <linearGradient id="envSideLeft" x1="20" y1="126" x2="180" y2="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3B060E"/>
+              <stop offset="100%" stop-color="#2D0308"/>
+            </linearGradient>
+            <linearGradient id="envSideRight" x1="340" y1="126" x2="180" y2="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3B060E"/>
+              <stop offset="100%" stop-color="#2A0207"/>
+            </linearGradient>
+            <linearGradient id="envBottom" x1="180" y1="118" x2="180" y2="218" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#450812"/>
+              <stop offset="100%" stop-color="#2A0207"/>
+            </linearGradient>
+            <linearGradient id="paperGrad" x1="180" y1="44" x2="180" y2="178" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF7F7"/>
+              <stop offset="100%" stop-color="#F1DFE1"/>
+            </linearGradient>
+            <radialGradient id="sealGrad" cx="42%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#FAD3D8"/>
+              <stop offset="65%" stop-color="#F3B7BE"/>
+              <stop offset="100%" stop-color="#D48B95"/>
+            </radialGradient>
+            <clipPath id="envClip">
+              <rect x="20" y="34" width="320" height="184" rx="16"/>
+            </clipPath>
+          </defs>
+
+          <!-- Ambient corner sparkles -->
+          <g class="twinkle" opacity="0.7">
+            <path d="M22 24l2.2 6.2L30.4 32l-6.2 2.2L22 40.4l-2.2-6.2L13.6 32l6.2-1.8L22 24z" fill="#F3B7BE"/>
+          </g>
+          <g class="twinkle twinkle--delay" opacity="0.65">
+            <path d="M338 20l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8L338 20z" fill="#FFF7F7"/>
+          </g>
+
+          <!-- Back base -->
+          <rect x="20" y="34" width="320" height="184" rx="16" fill="url(#envBody)" stroke="#F3B7BE" stroke-opacity="0.34" stroke-width="1.3"/>
+
+          <!-- Inner letter card that peeks upward when opened -->
+          <g class="envelope-letter-peek">
+            <rect x="46" y="54" width="268" height="148" rx="10" fill="url(#paperGrad)" stroke="#E3C1C6" stroke-width="1"/>
+            <path d="M180 78c-2.5-4.4-8.8-4.6-10.2.8-1.3 4.8 3.6 8.8 10.2 13.6 6.6-4.8 11.5-8.8 10.2-13.6-1.4-5.4-7.7-5.2-10.2-.8z" fill="#D97C88" opacity="0.88"/>
+            <line x1="88" y1="112" x2="272" y2="112" stroke="#8C4852" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/>
+            <line x1="76" y1="128" x2="284" y2="128" stroke="#8C4852" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
+            <line x1="98" y1="144" x2="262" y2="144" stroke="#8C4852" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Folded pocket -->
+          <g clip-path="url(#envClip)">
+            <path d="M20 34L180 140L20 218Z" fill="url(#envSideLeft)" stroke="#F3B7BE" stroke-opacity="0.16" stroke-width="1"/>
+            <path d="M340 34L180 140L340 218Z" fill="url(#envSideRight)" stroke="#F3B7BE" stroke-opacity="0.16" stroke-width="1"/>
+            <path d="M20 218L165 126C174 120 186 120 195 126L340 218Z" fill="url(#envBottom)" stroke="#F3B7BE" stroke-opacity="0.26" stroke-width="1.2"/>
+          </g>
+
+          <!-- Outer crisp border -->
+          <rect x="20" y="34" width="320" height="184" rx="16" stroke="#F3B7BE" stroke-opacity="0.32" stroke-width="1.2"/>
+
+          <!-- Top flap (animates open) -->
+          <g class="envelope-flap-group">
+            <path d="M22 44C22 38.5 26.5 34 32 34H328C333.5 34 338 38.5 338 44L194 140C185.5 145.6 174.5 145.6 166 140L22 44Z"
+              fill="url(#envFlap)" stroke="#F3B7BE" stroke-opacity="0.36" stroke-width="1.25"/>
+            <path d="M36 42L171 132C176.5 135.6 183.5 135.6 189 132L324 42"
+              stroke="#FFF7F7" stroke-opacity="0.12" stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Wax heart seal -->
+          <g class="envelope-seal">
+            <circle cx="180" cy="134" r="24" fill="#180003" fill-opacity="0.45" transform="translate(0, 4)"/>
+            <circle cx="180" cy="132" r="23" fill="url(#sealGrad)" stroke="#FFF7F7" stroke-opacity="0.55" stroke-width="1.2"/>
+            <circle cx="180" cy="132" r="18" stroke="#6E2832" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2 2"/>
+            <path d="M180 141.5l-1.1-1c-4.4-4-7.3-6.6-7.3-9.8 0-2.6 2-4.6 4.6-4.6 1.5 0 2.9.7 3.8 1.8.9-1.1 2.3-1.8 3.8-1.8 2.6 0 4.6 2 4.6 4.6 0 3.2-2.9 5.8-7.3 9.8l-1.1 1z"
+              fill="#320006"/>
+          </g>
+        </svg>
+      `,
+
+      /* View 4: Cute pleading character holding hands together */
+      forgive: `
+        <svg class="illustration-svg" viewBox="0 0 280 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter lucu yang meminta maaf dengan lembut">
+          <defs>
+            <linearGradient id="furCream" x1="140" y1="54" x2="140" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF9F9"/>
+              <stop offset="100%" stop-color="#F2DFE1"/>
+            </linearGradient>
+            <linearGradient id="heartBlush" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FAD0D6"/>
+              <stop offset="100%" stop-color="#E89CA6"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Soft ground shadow -->
+          <ellipse cx="140" cy="212" rx="68" ry="12" fill="#120002" fill-opacity="0.52"/>
+
+          <!-- Tiny floating pleading hearts -->
+          <g class="twinkle">
+            <path d="M62 84c-2.6-4.5-9-4.7-10.3.8-1.3 5 3.6 9.1 10.3 14 6.7-4.9 11.6-9 10.3-14-1.3-5.5-7.7-5.3-10.3-.8z" fill="url(#heartBlush)"/>
+          </g>
+          <g class="twinkle twinkle--delay">
+            <path d="M222 68c-2-3.4-6.9-3.6-7.9.6-1 3.8 2.8 7 7.9 10.7 5.1-3.7 8.9-6.9 7.9-10.7-1-4.2-5.9-4-7.9-.6z" fill="#F3B7BE" opacity="0.88"/>
+          </g>
+          <g class="twinkle twinkle--delay2">
+            <path d="M204 104l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5 1.5-4.2z" fill="#FFF7F7" opacity="0.8"/>
+          </g>
+
+          <!-- Droopy apologetic ears -->
+          <ellipse cx="90" cy="92" rx="22" ry="38" transform="rotate(34 90 92)" fill="#F3DDE0" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="92" cy="96" rx="11" ry="24" transform="rotate(34 92 96)" fill="#F3B7BE" fill-opacity="0.72"/>
+          <ellipse cx="190" cy="92" rx="22" ry="38" transform="rotate(-34 190 92)" fill="#F3DDE0" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="188" cy="96" rx="11" ry="24" transform="rotate(-34 188 96)" fill="#F3B7BE" fill-opacity="0.72"/>
+
+          <!-- Body -->
+          <path d="M96 196C96 164 114 148 140 148C166 148 184 164 184 196C184 206 172 210 140 210C108 210 96 206 96 196Z"
+            fill="url(#furCream)" stroke="#4D1A22" stroke-width="2.8" stroke-linejoin="round"/>
+
+          <!-- Head -->
+          <ellipse cx="140" cy="112" rx="60" ry="51" fill="url(#furCream)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Little head tuft -->
+          <path d="M132 62c3-8 10-9 12-2 3-5 10-4 10 3" stroke="#4D1A22" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+          <!-- Soft rosy cheeks -->
+          <ellipse cx="102" cy="128" rx="11" ry="6.5" fill="#F3B7BE" fill-opacity="0.78"/>
+          <ellipse cx="178" cy="128" rx="11" ry="6.5" fill="#F3B7BE" fill-opacity="0.78"/>
+
+          <!-- Worried tender eyebrows -->
+          <path d="M107 96c5-5 12-6 16-3" stroke="#4D1A22" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M173 96c-5-5-12-6-16-3" stroke="#4D1A22" stroke-width="2.4" stroke-linecap="round"/>
+
+          <!-- Big sparkling puppy eyes -->
+          <g>
+            <ellipse cx="117" cy="115" rx="9" ry="11" fill="#2B070C"/>
+            <circle cx="114" cy="110" r="3.4" fill="#FFF7F7"/>
+            <circle cx="120" cy="119" r="1.8" fill="#FFF7F7" fill-opacity="0.85"/>
+          </g>
+          <g>
+            <ellipse cx="163" cy="115" rx="9" ry="11" fill="#2B070C"/>
+            <circle cx="160" cy="110" r="3.4" fill="#FFF7F7"/>
+            <circle cx="166" cy="119" r="1.8" fill="#FFF7F7" fill-opacity="0.85"/>
+          </g>
+
+          <!-- Soft trembling mouth -->
+          <path d="M133 133c2.2 2.4 5 2.4 7 0 2 2.4 4.8 2.4 7 0" stroke="#4D1A22" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+
+          <!-- Little paws pressed together in apology -->
+          <path d="M102 168C110 176 122 184 134 184" stroke="#4D1A22" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M178 168C170 176 158 184 146 184" stroke="#4D1A22" stroke-width="2.8" stroke-linecap="round"/>
+          <ellipse cx="133" cy="180" rx="10" ry="13" transform="rotate(-12 133 180)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+          <ellipse cx="147" cy="180" rx="10" ry="13" transform="rotate(12 147 180)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+
+          <!-- Tiny floating heart above paws -->
+          <g class="heart-pulse">
+            <path d="M140 158c-1.8-3.1-6.2-3.2-7.1.6-.9 3.4 2.5 6.2 7.1 9.6 4.6-3.4 8-6.2 7.1-9.6-.9-3.8-5.3-3.7-7.1-.6z" fill="#F3B7BE"/>
+          </g>
+        </svg>
+      `,
+
+      /* View 5: Joyful jumping character with sparkles */
+      celebration: `
+        <svg class="illustration-svg illustration-svg--joy" viewBox="0 0 280 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter senang merayakan dengan kilau">
+          <defs>
+            <linearGradient id="furJoy" x1="140" y1="42" x2="140" y2="205" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFBFB"/>
+              <stop offset="100%" stop-color="#F5E1E4"/>
+            </linearGradient>
+            <linearGradient id="sparkPink" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE0E4"/>
+              <stop offset="100%" stop-color="#F3B7BE"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Shadow lower because character jumps -->
+          <ellipse cx="140" cy="218" rx="54" ry="9" fill="#120002" fill-opacity="0.42"/>
+
+          <!-- Big celebratory sparkles & hearts -->
+          <g class="twinkle">
+            <path d="M50 64l3.5 9.8L63.3 77.3l-9.8 3.5L50 90.6l-3.5-9.8-9.8-3.5 9.8-3.5L50 64z" fill="url(#sparkPink)"/>
+          </g>
+          <g class="twinkle twinkle--delay">
+            <path d="M230 56l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11z" fill="#FFF7F7"/>
+          </g>
+          <g class="twinkle twinkle--delay2">
+            <path d="M76 32l2.3 6.5 6.5 2.3-6.5 2.3-2.3 6.5-2.3-6.5-6.5-2.3 6.5-2.3L76 32z" fill="#FFF7F7" opacity="0.9"/>
+          </g>
+          <g class="heart-pulse">
+            <path d="M208 38c-2.8-4.8-9.6-5-11 .9-1.4 5.3 3.9 9.7 11 14.9 7.1-5.2 12.4-9.6 11-14.9-1.4-5.9-8.2-5.7-11-.9z" fill="#F3B7BE"/>
+          </g>
+          <g class="twinkle twinkle--delay">
+            <path d="M44 134c-2.2-3.8-7.6-4-8.7.7-1.1 4.2 3.1 7.6 8.7 11.7 5.6-4.1 9.8-7.5 8.7-11.7-1.1-4.7-6.5-4.5-8.7-.7z" fill="#FAD0D6"/>
+          </g>
+          <g class="twinkle">
+            <path d="M236 144l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2 2.2-6.2z" fill="#F3B7BE"/>
+          </g>
+
+          <!-- Happy perked ears -->
+          <ellipse cx="96" cy="64" rx="19" ry="34" transform="rotate(-18 96 64)" fill="#F5E0E3" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="98" cy="68" rx="10" ry="22" transform="rotate(-18 98 68)" fill="#F3B7BE" fill-opacity="0.82"/>
+          <ellipse cx="184" cy="64" rx="19" ry="34" transform="rotate(18 184 64)" fill="#F5E0E3" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="182" cy="68" rx="10" ry="22" transform="rotate(18 182 68)" fill="#F3B7BE" fill-opacity="0.82"/>
+
+          <!-- Arms raised in excitement -->
+          <path d="M100 156C82 146 72 132 70 116" stroke="#4D1A22" stroke-width="14" stroke-linecap="round"/>
+          <path d="M100 156C82 146 72 132 70 116" stroke="#FFF7F7" stroke-width="9" stroke-linecap="round"/>
+          <path d="M180 156C198 146 208 132 210 116" stroke="#4D1A22" stroke-width="14" stroke-linecap="round"/>
+          <path d="M180 156C198 146 208 132 210 116" stroke="#FFF7F7" stroke-width="9" stroke-linecap="round"/>
+
+          <!-- Happy little feet -->
+          <ellipse cx="118" cy="196" rx="12" ry="9" transform="rotate(-15 118 196)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+          <ellipse cx="162" cy="196" rx="12" ry="9" transform="rotate(15 162 196)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+
+          <!-- Body -->
+          <path d="M98 184C98 152 115 138 140 138C165 138 182 152 182 184C182 196 168 200 140 200C112 200 98 196 98 184Z"
+            fill="url(#furJoy)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Head -->
+          <ellipse cx="140" cy="104" rx="58" ry="49" fill="url(#furJoy)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Extra bright rosy cheeks -->
+          <ellipse cx="99" cy="118" rx="12.5" ry="7.5" fill="#F3B7BE" fill-opacity="0.92"/>
+          <ellipse cx="181" cy="118" rx="12.5" ry="7.5" fill="#F3B7BE" fill-opacity="0.92"/>
+
+          <!-- Joyful curved closed eyes -->
+          <path d="M107 104c4-9 15-9 19 0" stroke="#2B070C" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path d="M154 104c4-9 15-9 19 0" stroke="#2B070C" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+
+          <!-- Big delighted smile -->
+          <path d="M126 119C128 134 152 134 154 119Z" fill="#D97C88" stroke="#4D1A22" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M132 127c4 3 12 3 16 0" stroke="#FAD0D6" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- Cute blush ribbon / bow -->
+          <g transform="translate(140 154)">
+            <path d="M0 0c-8-7-17-5-16 2 1 6 10 5 16 0z" fill="#F3B7BE" stroke="#4D1A22" stroke-width="1.8"/>
+            <path d="M0 0c8-7 17-5 16 2-1 6-10 5-16 0z" fill="#F3B7BE" stroke="#4D1A22" stroke-width="1.8"/>
+            <circle cx="0" cy="0" r="3.5" fill="#FFF7F7" stroke="#4D1A22" stroke-width="1.6"/>
+          </g>
+        </svg>
+      `,
+
+      /* View 6: Warm character hugging a big heart (Promise) */
+      promise: `
+        <svg class="illustration-svg" viewBox="0 0 280 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter manis memeluk hati besar dengan penuh cinta">
+          <defs>
+            <linearGradient id="furPromise" x1="140" y1="44" x2="140" y2="212" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFBFB"/>
+              <stop offset="100%" stop-color="#F2DFE1"/>
+            </linearGradient>
+            <linearGradient id="bigHeartGrad" x1="140" y1="138" x2="140" y2="208" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FAD3D8"/>
+              <stop offset="55%" stop-color="#F3B7BE"/>
+              <stop offset="100%" stop-color="#DC8792"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Shadow -->
+          <ellipse cx="140" cy="214" rx="64" ry="11" fill="#120002" fill-opacity="0.48"/>
+
+          <!-- Floating love sparkles -->
+          <g class="twinkle">
+            <path d="M62 72l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4L62 72z" fill="#FFF7F7" opacity="0.88"/>
+          </g>
+          <g class="twinkle twinkle--delay">
+            <path d="M218 82c-2.3-4-8-4.2-9.2.7-1.2 4.5 3.3 8.1 9.2 12.5 5.9-4.4 10.4-8 9.2-12.5-1.2-4.9-6.9-4.7-9.2-.7z" fill="#F3B7BE"/>
+          </g>
+          <g class="twinkle twinkle--delay2">
+            <path d="M140 26c-2.4-4.2-8.4-4.3-9.6.8-1.2 4.7 3.4 8.5 9.6 13 6.2-4.5 10.8-8.3 9.6-13-1.2-5.1-7.2-5-9.6-.8z" fill="#FAD0D6"/>
+          </g>
+
+          <!-- Cute rounded ears -->
+          <ellipse cx="96" cy="70" rx="19" ry="30" transform="rotate(-12 96 70)" fill="#F3DDE0" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="98" cy="73" rx="9.5" ry="18" transform="rotate(-12 98 73)" fill="#F3B7BE" fill-opacity="0.78"/>
+          <ellipse cx="184" cy="70" rx="19" ry="30" transform="rotate(12 184 70)" fill="#F3DDE0" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="182" cy="73" rx="9.5" ry="18" transform="rotate(12 182 73)" fill="#F3B7BE" fill-opacity="0.78"/>
+
+          <!-- Body -->
+          <path d="M95 196C95 162 114 146 140 146C166 146 185 162 185 196C185 208 171 212 140 212C109 212 95 208 95 196Z"
+            fill="url(#furPromise)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Head -->
+          <ellipse cx="140" cy="110" rx="58" ry="48" fill="url(#furPromise)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Cheeks -->
+          <ellipse cx="100" cy="123" rx="11.5" ry="7" fill="#F3B7BE" fill-opacity="0.86"/>
+          <ellipse cx="180" cy="123" rx="11.5" ry="7" fill="#F3B7BE" fill-opacity="0.86"/>
+
+          <!-- Warm affectionate eyes -->
+          <g>
+            <ellipse cx="117" cy="109" rx="7.6" ry="9" fill="#2B070C"/>
+            <circle cx="114.5" cy="105.5" r="2.8" fill="#FFF7F7"/>
+          </g>
+          <g>
+            <ellipse cx="163" cy="109" rx="7.6" ry="9" fill="#2B070C"/>
+            <circle cx="160.5" cy="105.5" r="2.8" fill="#FFF7F7"/>
+          </g>
+
+          <!-- Gentle confident smile -->
+          <path d="M129 124c4.5 6.2 17.5 6.2 22 0" stroke="#4D1A22" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+
+          <!-- Big blush heart hugged in front -->
+          <g class="heart-pulse">
+            <path d="M140 206C128 197 104 180 104 162C104 150 113 142 124 142C131.5 142 137 146 140 151.5C143 146 148.5 142 156 142C167 142 176 150 176 162C176 180 152 197 140 206Z"
+              fill="url(#bigHeartGrad)" stroke="#4D1A22" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M117 156c2-5 7-7 11-5" stroke="#FFF7F7" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Arms hugging around the heart -->
+          <ellipse cx="109" cy="176" rx="11" ry="15" transform="rotate(-24 109 176)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+          <ellipse cx="171" cy="176" rx="11" ry="15" transform="rotate(24 171 176)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.5"/>
+        </svg>
+      `,
+
+      /* View 7: Gentle, patient character offering a glowing heart (Need More Time) */
+      needTime: `
+        <svg class="illustration-svg" viewBox="0 0 280 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter tenang penuh perhatian memegang hati">
+          <defs>
+            <linearGradient id="furCalm" x1="140" y1="48" x2="140" y2="212" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF9F9"/>
+              <stop offset="100%" stop-color="#EFE0E2"/>
+            </linearGradient>
+            <radialGradient id="softHeartAura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F3B7BE" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#F3B7BE" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Calm outer halo ring -->
+          <circle cx="140" cy="134" r="88" stroke="#F3B7BE" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="4 6"/>
+
+          <!-- Shadow -->
+          <ellipse cx="140" cy="214" rx="62" ry="11" fill="#120002" fill-opacity="0.45"/>
+
+          <!-- Tiny calm stars -->
+          <g class="twinkle">
+            <path d="M58 92l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" fill="#FFF7F7" opacity="0.68"/>
+          </g>
+          <g class="twinkle twinkle--delay">
+            <path d="M222 86l2.4 6.2 6.2 2.4-6.2 2.4-2.4 6.2-2.4-6.2-6.2-2.4 6.2-2.4 2.4-6.2z" fill="#F3B7BE" opacity="0.72"/>
+          </g>
+
+          <!-- Soft resting ears -->
+          <ellipse cx="94" cy="80" rx="20" ry="33" transform="rotate(20 94 80)" fill="#F1DCDE" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="96" cy="83" rx="10" ry="20" transform="rotate(20 96 83)" fill="#F3B7BE" fill-opacity="0.66"/>
+          <ellipse cx="186" cy="80" rx="20" ry="33" transform="rotate(-20 186 80)" fill="#F1DCDE" stroke="#4D1A22" stroke-width="2.6"/>
+          <ellipse cx="184" cy="83" rx="10" ry="20" transform="rotate(-20 184 83)" fill="#F3B7BE" fill-opacity="0.66"/>
+
+          <!-- Body -->
+          <path d="M96 196C96 164 114 148 140 148C166 148 184 164 184 196C184 207 170 212 140 212C110 212 96 207 96 196Z"
+            fill="url(#furCalm)" stroke="#4D1A22" stroke-width="2.8"/>
+
+          <!-- Head slightly tilted with understanding -->
+          <g transform="rotate(-3 140 112)">
+            <ellipse cx="140" cy="112" rx="58" ry="48" fill="url(#furCalm)" stroke="#4D1A22" stroke-width="2.8"/>
+            <ellipse cx="100" cy="126" rx="11" ry="6.5" fill="#F3B7BE" fill-opacity="0.7"/>
+            <ellipse cx="180" cy="126" rx="11" ry="6.5" fill="#F3B7BE" fill-opacity="0.7"/>
+
+            <!-- Soft calm half-closed smiling eyes -->
+            <path d="M108 113c4 5 12 5 16 0" stroke="#2B070C" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M156 113c4 5 12 5 16 0" stroke="#2B070C" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+            <!-- Reassuring soft smile -->
+            <path d="M130 128c4 4.8 16 4.8 20 0" stroke="#4D1A22" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          </g>
+
+          <!-- Soft warm aura behind small held heart -->
+          <circle cx="140" cy="176" r="34" fill="url(#softHeartAura)"/>
+
+          <!-- Small glowing heart held gently -->
+          <g class="heart-pulse">
+            <path d="M140 194C131 187 115 175 115 163C115 155 121 149 128.5 149C133.5 149 137.5 151.8 140 155.8C142.5 151.8 146.5 149 151.5 149C159 149 165 155 165 163C165 175 149 187 140 194Z"
+              fill="#F3B7BE" stroke="#4D1A22" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M124 159c1.5-3.2 4.8-4.5 7.5-3.2" stroke="#FFF7F7" stroke-opacity="0.7" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <!-- Paws gently cradling the heart -->
+          <ellipse cx="116" cy="182" rx="10" ry="13" transform="rotate(-18 116 182)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.4"/>
+          <ellipse cx="164" cy="182" rx="10" ry="13" transform="rotate(18 164 182)" fill="#FFF7F7" stroke="#4D1A22" stroke-width="2.4"/>
+        </svg>
+      `,
+    };
+
+    /* =========================================================================
+       Helpers
+       ========================================================================= */
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = String(text ?? "");
+      return div.innerHTML;
+    }
+
+    /* =========================================================================
+       Global Background Audio (mulai saat tombol "Mulai" diklik)
+       ========================================================================= */
+    const bgAudio = document.getElementById("bgAudio");
+    const musicToggle = document.getElementById("musicToggle");
+    let audioMissing = false;
+
+    function setupBackgroundAudio() {
+      const cfg = CONFIG.audio || {};
+      const src = (cfg.src || "").trim();
+      if (!src) {
+        audioMissing = true;
+        musicToggle.classList.add("is-missing");
+        musicToggle.title = "Belum ada file lagu di CONFIG.audio.src";
+        return;
+      }
+
+      bgAudio.src = src;
+      bgAudio.loop = cfg.loop !== false;
+      bgAudio.volume = typeof cfg.volume === "number"
+        ? Math.max(0, Math.min(1, cfg.volume))
+        : 0.85;
+
+      bgAudio.addEventListener("play", () => {
+        musicToggle.classList.add("is-playing");
+        musicToggle.setAttribute("aria-label", "Jeda musik latar");
+        musicToggle.title = "Jeda musik";
+      });
+
+      bgAudio.addEventListener("pause", () => {
+        musicToggle.classList.remove("is-playing");
+        musicToggle.setAttribute("aria-label", "Putar musik latar");
+        musicToggle.title = "Putar musik";
+      });
+
+      bgAudio.addEventListener("error", () => {
+        audioMissing = true;
+        musicToggle.classList.remove("is-playing");
+        musicToggle.classList.add("is-missing");
+        musicToggle.title = `File "${src}" belum ditemukan di folder audio/`;
+      });
+
+      musicToggle.addEventListener("click", () => {
+        if (audioMissing) return;
+        if (bgAudio.paused) {
+          bgAudio.play().catch(() => {});
+        } else {
+          bgAudio.pause();
+        }
+      });
+    }
+
+    function startBackgroundAudio() {
+      const cfg = CONFIG.audio || {};
+      const src = (cfg.src || "").trim();
+      if (!src) return;
+      musicToggle.classList.add("is-visible");
+      if (audioMissing) return;
+      const playPromise = bgAudio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Jika browser membatasi atau file belum ada, user tetap bisa menekan tombol musik
+        });
+      }
+    }
+
+    /* =========================================================================
+       Photo Gallery Frames & Lightbox (View 3)
+       ========================================================================= */
+    const photoLightbox = document.getElementById("photoLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    function openLightbox(src, caption) {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = caption || "Foto kenangan";
+      lightboxCaption.textContent = caption || "";
+      photoLightbox.classList.add("is-open");
+    }
+
+    function closeLightbox() {
+      photoLightbox.classList.remove("is-open");
+      lightboxImg.src = "";
+    }
+
+    function renderPhotoGallery() {
+      const gallery = document.getElementById("photoGallery");
+      if (!gallery) return;
+
+      const photos = (CONFIG.letter && Array.isArray(CONFIG.letter.photos))
+        ? CONFIG.letter.photos
+        : [];
+
+      gallery.innerHTML = "";
+
+      const iconPhoto = `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+          <circle cx="8.5" cy="9.5" r="1.5"></circle>
+          <path d="M21 15l-4.5-4.5L6 20"></path>
+        </svg>
+      `;
+
+      photos.forEach((photo, idx) => {
+        const src = (photo && photo.src) ? photo.src.trim() : "";
+        const caption = (photo && photo.caption) ? photo.caption : "";
+        const labelNum = idx + 1;
+
+        const frame = document.createElement("figure");
+        frame.className = "photo-frame";
+
+        const win = document.createElement("div");
+        win.className = "photo-window";
+
+        const showPlaceholder = () => {
+          frame.classList.add("is-empty");
+          frame.removeAttribute("role");
+          frame.removeAttribute("tabindex");
+          win.innerHTML = `
+            <div class="photo-placeholder">
+              ${iconPhoto}
+              <span class="photo-placeholder-title">Foto ${labelNum}</span>
+              <span class="photo-placeholder-hint">${escapeHtml(src || `images/foto${labelNum}.jpg`)}</span>
+            </div>
+          `;
+        };
+
+        if (!src) {
+          showPlaceholder();
+        } else {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = caption || `Foto kenangan ${labelNum}`;
+          img.loading = "lazy";
+          img.addEventListener("error", showPlaceholder, { once: true });
+          win.appendChild(img);
+
+          frame.setAttribute("role", "button");
+          frame.setAttribute("tabindex", "0");
+          frame.setAttribute("aria-label", `Perbesar ${caption || `foto ${labelNum}`}`);
+
+          const handleOpen = () => {
+            if (frame.classList.contains("is-empty")) return;
+            openLightbox(src, caption);
+          };
+          frame.addEventListener("click", handleOpen);
+          frame.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleOpen();
+            }
+          });
+        }
+
+        const cap = document.createElement("figcaption");
+        cap.className = "photo-caption";
+        cap.textContent = caption;
+
+        frame.appendChild(win);
+        frame.appendChild(cap);
+        gallery.appendChild(frame);
+      });
+    }
+
+    function renderVisual(containerId, key, altText) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const customUrl = (CONFIG.images && CONFIG.images[key]) ? CONFIG.images[key].trim() : "";
+      if (customUrl) {
+        const safeUrl = customUrl.replace(/"/g, "&quot;");
+        el.innerHTML = `<img src="${safeUrl}" alt="${escapeHtml(altText)}" class="custom-image-frame" loading="eager" />`;
+      } else {
+        el.innerHTML = ILLUSTRATIONS[key] || "";
+      }
+    }
+
+    /* =========================================================================
+       Populate UI from CONFIG
+       ========================================================================= */
+    function hydrateContent() {
+      document.title = CONFIG.pageTitle;
+
+      // View 1
+      document.getElementById("landingTitle").textContent = CONFIG.landing.title;
+      document.getElementById("landingSubtitle").textContent = CONFIG.landing.subtitle;
+      document.getElementById("btnStart").textContent = CONFIG.landing.startButton;
+
+      // View 2
+      document.getElementById("envelopeHint").textContent = CONFIG.envelope.hint;
+      document.getElementById("btnRead").textContent = CONFIG.envelope.readButton;
+      document.getElementById("btnEnvelopeNeedTime").textContent = CONFIG.envelope.needTimeButton;
+      renderVisual("envelopeVisual", "envelope", "Amplop surat cinta minimalis gelap");
+
+      // View 3
+      document.getElementById("letterTitle").textContent = CONFIG.letter.title;
+      document.getElementById("letterDate").textContent = CONFIG.letter.dateLabel;
+      document.getElementById("letterSalutation").textContent = CONFIG.letter.salutation;
+      document.getElementById("letterClosing").textContent = CONFIG.letter.closing;
+      document.getElementById("letterSender").textContent = CONFIG.letter.senderName;
+      document.getElementById("btnLetterContinue").textContent = CONFIG.letter.continueButton;
+
+      const letterBody = document.getElementById("letterBody");
+      letterBody.innerHTML = CONFIG.letter.paragraphs
+        .map((p) => `<p>${escapeHtml(p)}</p>`)
+        .join("");
+
+      setupBackgroundAudio();
+      renderPhotoGallery();
+
+      // View 4
+      document.getElementById("forgiveTitle").textContent = CONFIG.forgive.title;
+      document.getElementById("btnForgiveYes").textContent = CONFIG.forgive.yesButton;
+      document.getElementById("btnForgiveNeedTime").textContent = CONFIG.forgive.needTimeButton;
+      renderVisual("forgiveVisual", "forgive", "Karakter yang meminta maaf dengan lembut");
+
+      // View 5
+      document.getElementById("celebrationTitle").textContent = CONFIG.celebration.title;
+      document.getElementById("btnCelebrationContinue").textContent = CONFIG.celebration.continueButton;
+      renderVisual("celebrationVisual", "celebration", "Karakter bahagia yang sedang merayakan");
+
+      // View 6
+      document.getElementById("promiseTitle").textContent = CONFIG.promise.title;
+      document.getElementById("promiseLove").textContent = CONFIG.promise.loveText;
+      document.getElementById("btnPromiseBack").textContent = CONFIG.promise.backButton;
+      renderVisual("promiseVisual", "promise", "Karakter memeluk hati");
+
+      // View 7
+      document.getElementById("needTimeTitle").textContent = CONFIG.needTime.title;
+      document.getElementById("needTimeLove").textContent = CONFIG.needTime.loveText;
+      document.getElementById("btnNeedTimeBack").textContent = CONFIG.needTime.backButton;
+      renderVisual("needTimeVisual", "needTime", "Karakter tenang memegang hati");
+    }
+
+    /* =========================================================================
+       Ambient Floating Particles & Celebration Burst
+       ========================================================================= */
+    function initAmbientParticles() {
+      if (!CONFIG.effects.enableAmbientParticles) return;
+      const layer = document.getElementById("ambientLayer");
+      const count = window.innerWidth < 520 ? 12 : 18;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "ambient-particle";
+        const isHeart = i % 3 !== 0;
+        const size = isHeart ? (10 + Math.random() * 11) : (7 + Math.random() * 7);
+        const left = Math.random() * 100;
+        const duration = 14 + Math.random() * 16;
+        const delay = -Math.random() * duration;
+        const opacity = (0.1 + Math.random() * 0.16).toFixed(2);
+        const drift = `${(Math.random() * 44 - 22).toFixed(0)}px`;
+        const rot = `${(Math.random() * 36 - 18).toFixed(0)}deg`;
+
+        el.style.left = `${left}%`;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+        el.style.setProperty("--p-opacity", opacity);
+        el.style.setProperty("--p-drift", drift);
+        el.style.setProperty("--p-rot", rot);
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+
+        if (isHeart) {
+          el.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="#F3B7BE"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        } else {
+          el.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="#FFF7F7"><path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2z"/></svg>`;
+        }
+
+        layer.appendChild(el);
+      }
+    }
+
+    function triggerCelebrationBurst() {
+      if (!CONFIG.effects.enableCelebrationBurst) return;
+      const layer = document.getElementById("burstLayer");
+      layer.innerHTML = "";
+      const colors = ["#F3B7BE", "#FFF7F7", "#FAD0D6", "#E89CA6"];
+      const total = 26;
+
+      for (let i = 0; i < total; i++) {
+        const item = document.createElement("span");
+        item.className = "burst-item";
+        const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.25 - 0.125);
+        const radius = 110 + Math.random() * 190;
+        const bx = Math.cos(angle) * radius;
+        const by = Math.sin(angle) * radius - 30;
+        const size = 10 + Math.random() * 12;
+        const dur = (1.35 + Math.random() * 0.85).toFixed(2);
+        const rot = `${Math.floor(Math.random() * 120 - 60)}deg`;
+        const color = colors[i % colors.length];
+        const isHeart = i % 2 === 0;
+
+        item.style.setProperty("--bx", `${bx.toFixed(1)}px`);
+        item.style.setProperty("--by", `${by.toFixed(1)}px`);
+        item.style.setProperty("--b-dur", `${dur}s`);
+        item.style.setProperty("--b-rot", rot);
+        item.style.setProperty("--b-scale", (0.75 + Math.random() * 0.65).toFixed(2));
+        item.innerHTML = isHeart
+          ? `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+          : `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${color}"><path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2z"/></svg>`;
+
+        layer.appendChild(item);
+      }
+
+      window.setTimeout(() => {
+        layer.innerHTML = "";
+      }, 2400);
+    }
+
+    /* =========================================================================
+       Multi-View SPA Navigation & History Stack
+       ========================================================================= */
+    const VIEWS = {
+      landing: document.getElementById("view-landing"),
+      envelope: document.getElementById("view-envelope"),
+      letter: document.getElementById("view-letter"),
+      forgive: document.getElementById("view-forgive"),
+      celebration: document.getElementById("view-celebration"),
+      promise: document.getElementById("view-promise"),
+      needTime: document.getElementById("view-needTime"),
+    };
+
+    let currentView = null;
+    let isTransitioning = false;
+    let isOpeningEnvelope = false;
+    let envelopeOpenTimer = null;
+    const viewHistory = [];
+
+    function cancelEnvelopeTimer() {
+      if (envelopeOpenTimer !== null) {
+        window.clearTimeout(envelopeOpenTimer);
+        envelopeOpenTimer = null;
+      }
+      isOpeningEnvelope = false;
+      const trigger = document.getElementById("envelopeTrigger");
+      if (trigger) trigger.classList.remove("is-opening");
+    }
+
+    function updateProgressDots(viewKey) {
+      // Pada View 7 (Need More Time), sorot dot dari halaman sebelumnya
+      const targetDot = viewKey === "needTime"
+        ? (viewHistory[viewHistory.length - 1] || "envelope")
+        : viewKey;
+      const dots = document.querySelectorAll(".progress-dot");
+      dots.forEach((dot) => {
+        dot.classList.toggle("is-current", dot.dataset.dot === targetDot);
+      });
+    }
+
+    function showView(nextKey, { pushHistory = true, immediate = false } = {}) {
+      if (!VIEWS[nextKey] || isTransitioning || nextKey === currentView) return;
+      if (nextKey !== "letter") {
+        cancelEnvelopeTimer();
+      }
+      isTransitioning = true;
+
+      const prevKey = currentView;
+      const prevEl = prevKey ? VIEWS[prevKey] : null;
+      const nextEl = VIEWS[nextKey];
+
+      if (pushHistory && prevKey) {
+        viewHistory.push(prevKey);
+      }
+
+      const mountNext = () => {
+        if (prevEl) {
+          prevEl.classList.remove("is-active", "is-leaving", "is-visible");
+        }
+
+        // Reset scroll posisi surat & amplop saat masuk kembali
+        if (nextKey === "letter") {
+          const scrollEl = document.getElementById("letterScroll");
+          if (scrollEl) scrollEl.scrollTop = 0;
+        }
+        if (nextKey === "envelope") {
+          cancelEnvelopeTimer();
+        }
+
+        window.scrollTo(0, 0);
+
+        nextEl.classList.add("is-visible");
+        currentView = nextKey;
+        updateProgressDots(nextKey);
+
+        // Force reflow agar transisi fade/slide selalu mulus
+        void nextEl.offsetWidth;
+        requestAnimationFrame(() => {
+          nextEl.classList.add("is-active");
+          if (nextKey === "celebration") {
+            window.setTimeout(triggerCelebrationBurst, 160);
+          }
+          window.setTimeout(() => {
+            isTransitioning = false;
+          }, immediate ? 40 : 420);
+        });
+      };
+
+      if (prevEl && !immediate) {
+        prevEl.classList.remove("is-active");
+        prevEl.classList.add("is-leaving");
+        window.setTimeout(mountNext, 340);
+      } else {
+        mountNext();
+      }
+    }
+
+    function goBack(fallbackKey = "envelope") {
+      if (isTransitioning) return;
+      const prevKey = viewHistory.pop() || fallbackKey;
+      showView(prevKey, { pushHistory: false });
+    }
+
+    function openEnvelopeAndRead() {
+      if (isTransitioning || isOpeningEnvelope) return;
+      const hasCustomEnvImg = Boolean(CONFIG.images.envelope && CONFIG.images.envelope.trim());
+      if (hasCustomEnvImg) {
+        showView("letter");
+        return;
+      }
+      isOpeningEnvelope = true;
+      const trigger = document.getElementById("envelopeTrigger");
+      trigger.classList.add("is-opening");
+      envelopeOpenTimer = window.setTimeout(() => {
+        envelopeOpenTimer = null;
+        isOpeningEnvelope = false;
+        showView("letter");
+      }, CONFIG.effects.envelopeOpenDelayMs);
+    }
+
+    /* =========================================================================
+       Bind Events
+       ========================================================================= */
+    function bindEvents() {
+      // View 1 -> View 2 (sekaligus putar musik latar otomatis)
+      document.getElementById("btnStart").addEventListener("click", () => {
+        startBackgroundAudio();
+        showView("envelope");
+      });
+
+      // Lightbox controls
+      lightboxClose.addEventListener("click", closeLightbox);
+      photoLightbox.addEventListener("click", (e) => {
+        if (e.target === photoLightbox) closeLightbox();
+      });
+
+      // View 2 -> View 3 (button & clicking envelope itself)
+      document.getElementById("btnRead").addEventListener("click", openEnvelopeAndRead);
+      const envTrigger = document.getElementById("envelopeTrigger");
+      envTrigger.addEventListener("click", openEnvelopeAndRead);
+      envTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openEnvelopeAndRead();
+        }
+      });
+
+      // View 2 -> View 7
+      document.getElementById("btnEnvelopeNeedTime").addEventListener("click", () => {
+        showView("needTime");
+      });
+
+      // View 3 -> View 4
+      document.getElementById("btnLetterContinue").addEventListener("click", () => {
+        showView("forgive");
+      });
+
+      // View 4 -> View 5 / View 7
+      document.getElementById("btnForgiveYes").addEventListener("click", () => {
+        showView("celebration");
+      });
+      document.getElementById("btnForgiveNeedTime").addEventListener("click", () => {
+        showView("needTime");
+      });
+
+      // View 5 -> View 6
+      document.getElementById("btnCelebrationContinue").addEventListener("click", () => {
+        showView("promise");
+      });
+
+      // View 6 -> Previous View (View 5)
+      document.getElementById("btnPromiseBack").addEventListener("click", () => {
+        goBack("celebration");
+      });
+
+      // View 7 -> Previous View (View 2 or View 4)
+      document.getElementById("btnNeedTimeBack").addEventListener("click", () => {
+        goBack("envelope");
+      });
+
+      // Keyboard back shortcut & close lightbox
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (photoLightbox.classList.contains("is-open")) {
+            closeLightbox();
+            return;
+          }
+          if (currentView === "promise" || currentView === "needTime") {
+            goBack(currentView === "promise" ? "celebration" : "envelope");
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       Boot
+       ========================================================================= */
+    hydrateContent();
+    initAmbientParticles();
+    bindEvents();
+    showView("landing", { pushHistory: false, immediate: true });
+  </script>
+</body>
+</html>
